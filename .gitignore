@@ -1,5 +1,8 @@
 DLX
 dlx
+dlx_cli.exe
+notes.txt
+dlx_state.json
 
 # macOS Finder metadata
 .DS_Store

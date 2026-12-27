@@ -314,7 +314,7 @@ func getOneshotClient(proxyURL string) (*req.Client, error) {
 	if actual, loaded := oneshotClients.LoadOrStore(proxyURL, c); loaded {
 		return actual.(*req.Client), nil
 	}
-	go warmCookies(c)
+	warmCookies(c)
 	return c, nil
 }
 
