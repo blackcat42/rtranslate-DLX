@@ -25,13 +25,44 @@ jobs:
       - name: Build Windows executable
         env:
           GOOS: windows
-          GOARCH: 386
           CGO_ENABLED: 0
         run: |
           go build -o dlx_cli.exe -ldflags="-s -w" -trimpath -gcflags="all=-l"
 
+      - name: Build Windows 7 executable
+        shell: bash
+        env:
+          LEGACY_GO_VERSION: '1.27.5-1'
+          GOOS: windows
+          GOARCH: 386
+          CGO_ENABLED: 0
+        run: |
+          set -euo pipefail
+
+          archive="go-legacy-win7-${LEGACY_GO_VERSION}.linux_amd64.tar.gz"
+          url="https://github.com/thongtech/go-legacy-win7/releases/download/v${LEGACY_GO_VERSION}/${archive}"
+          root="$RUNNER_TEMP/go-legacy-win7"
+
+          mkdir -p "$root"
+          curl -fsSL "$url" -o "$RUNNER_TEMP/$archive"
+          tar -xzf "$RUNNER_TEMP/$archive" -C "$root"
+
+          LEGACY_GOROOT="$(dirname "$(dirname "$(find "$root" -type f -path '*/bin/go' -print -quit)")")"
+          test -x "$LEGACY_GOROOT/bin/go"
+
+          export GOROOT="$LEGACY_GOROOT"
+          export PATH="$GOROOT/bin:$PATH"
+          export GOTOOLCHAIN=local
+
+          go version
+          go env GOROOT
+
+          go build -o dlx_cli_win7.exe -ldflags="-s -w" -trimpath -gcflags="all=-l"
+
       - name: Create Release and Upload Binary
         uses: softprops/action-gh-release@v2
         with:
-          files: dlx_cli.exe
+          files: |
+            dlx_cli_x64.exe
+            dlx_cli_win7.exe
           generate_release_notes: false
