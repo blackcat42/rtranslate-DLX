@@ -27,7 +27,7 @@ jobs:
           GOOS: windows
           CGO_ENABLED: 0
         run: |
-          go build -o dlx_cli.exe -ldflags="-s -w" -trimpath -gcflags="all=-l"
+          go build -o dlx_cli_x64.exe -ldflags="-s -w" -trimpath -gcflags="all=-l"
 
       - name: Build Windows 7 executable
         shell: bash
